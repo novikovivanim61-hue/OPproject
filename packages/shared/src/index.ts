@@ -1,5 +1,2 @@
-export interface HealthResponse {
-  status: 'ok';
-  game: string;
-  timestamp: number;
-}
+export * from './types.js';
+export * from './boardData.js';
