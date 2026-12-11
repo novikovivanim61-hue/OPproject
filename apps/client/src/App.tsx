@@ -1,27 +1,50 @@
 import { useEffect, useState } from 'react';
-import type { HealthResponse } from '@monopoly/shared';
+import type { GameState, LobbyState } from '@monopoly/shared';
+import { GameBoard } from './components/GameBoard';
+import { Lobby } from './components/Lobby';
+import { socket } from './socket';
+import './styles/app.css';
 
 export function App() {
-  const [serverData, setServerData] = useState<HealthResponse | null>(null);
+  const [lobby, setLobby] = useState<LobbyState | null>(null);
+  const [gameState, setGameState] = useState<GameState | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((res) => res.json())
-      .then((data: HealthResponse) => setServerData(data))
-      .catch(console.error);
+    const handleLobbyUpdated = (data: LobbyState) => {
+      setLobby(data);
+    };
+
+    const handleGameUpdated = (state: GameState) => {
+      setGameState(state);
+      setError(null);
+    };
+
+    const handleGameError = (message: string) => {
+      setError(message);
+    };
+
+    socket.on('lobby:updated', handleLobbyUpdated);
+    socket.on('game:updated', handleGameUpdated);
+    socket.on('game:error', handleGameError);
+
+    return () => {
+      socket.off('lobby:updated', handleLobbyUpdated);
+      socket.off('game:updated', handleGameUpdated);
+      socket.off('game:error', handleGameError);
+    };
   }, []);
 
-  return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
-      <h1>Монополія Онлайн</h1>
-      {serverData ? (
-        <p>
-          Зв&apos;язок із сервером: <strong>{serverData.status}</strong> (
-          {serverData.game})
-        </p>
-      ) : (
-        <p>Підключення до сервера...</p>
-      )}
-    </main>
-  );
+  if (!gameState) {
+    return (
+      <Lobby
+        lobby={lobby}
+        error={error}
+        onError={(msg) => setError(msg)}
+        onClearError={() => setError(null)}
+      />
+    );
+  }
+
+  return <GameBoard gameState={gameState} error={error} />;
 }

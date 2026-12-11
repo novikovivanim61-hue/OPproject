@@ -122,6 +122,8 @@ export interface ClientToServerEvents {
   'game:roll': (roomId: string) => void;
   'game:buy': (roomId: string) => void;
   'game:endTurn': (roomId: string) => void;
+  'game:payBail': (roomId: string) => void;
+  'game:buildHouse': (payload: { roomId: string; tileIndex: number }) => void;
 }
 
 export interface ServerToClientEvents {

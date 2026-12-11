@@ -138,6 +138,18 @@ io.on('connection', (socket) => {
     });
   });
 
+  socket.on('game:payBail', (roomId) => {
+    runGameAction(roomId, (engine) => {
+      engine.payJailBail(socket.id);
+    });
+  });
+
+  socket.on('game:buildHouse', ({ roomId, tileIndex }) => {
+    runGameAction(roomId, (engine) => {
+      engine.buildHouse(socket.id, tileIndex);
+    });
+  });
+
   socket.on('disconnect', () => {
     if (!currentRoomId) return;
 
