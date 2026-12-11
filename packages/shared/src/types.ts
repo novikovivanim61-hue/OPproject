@@ -93,3 +93,39 @@ export interface GameState {
   logs: string[];
   winnerId: string | null;
 }
+
+export interface LobbyPlayer {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface LobbyState {
+  roomId: string;
+  hostId: string;
+  players: LobbyPlayer[];
+}
+
+export type RoomActionResponse =
+  { ok: true; roomId: string } | { ok: false; error: string };
+
+export interface ClientToServerEvents {
+  'room:create': (
+    payload: { playerName: string; color: string },
+    callback: (res: RoomActionResponse) => void
+  ) => void;
+  'room:join': (
+    payload: { roomId: string; playerName: string; color: string },
+    callback: (res: RoomActionResponse) => void
+  ) => void;
+  'room:start': (roomId: string) => void;
+  'game:roll': (roomId: string) => void;
+  'game:buy': (roomId: string) => void;
+  'game:endTurn': (roomId: string) => void;
+}
+
+export interface ServerToClientEvents {
+  'lobby:updated': (lobby: LobbyState) => void;
+  'game:updated': (state: GameState) => void;
+  'game:error': (message: string) => void;
+}

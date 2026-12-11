@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@monopoly/shared": "workspace:*",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@monopoly/client": "workspace:*",
